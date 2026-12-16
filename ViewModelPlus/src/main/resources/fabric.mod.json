@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "id": "viewmodelplus",
+  "version": "${version}",
+  "name": "ViewModelPlus",
+  "description": "First-person view model customization for Minecraft 1.21.11.",
+  "authors": ["ViewModelPlus"],
+  "environment": "client",
+  "entrypoints": {
+    "client": ["dev.temirlan.viewmodelplus.ViewModelPlusClient"]
+  },
+  "mixins": [
+    {
+      "config": "viewmodelplus.mixins.json",
+      "environment": "client"
+    }
+  ],
+  "depends": {
+    "fabricloader": ">=0.18.1",
+    "minecraft": "1.21.11",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}
