@@ -6,7 +6,8 @@
  "environment": "client",
  "entrypoints": {
   "client": [
-   "com.smileypet.SmileyPet"
+   "com.smileypet.SmileyPet",
+   "com.smileypet.MyModel"
   ]
  },
  "depends": {
