@@ -8,7 +8,6 @@
   "client": [
    "com.smileypet.SmileyPet",
    "com.smileypet.MyModel",
-   "com.smileypet.Comet",
    "com.smileypet.PvpHud",
    "com.smileypet.QuickItems",
    "com.smileypet.HandMenu"

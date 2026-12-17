@@ -27,12 +27,6 @@ public class HandScreen extends Screen {
 
         for (int i = 0; i < 4; i++) addRenderableWidget(new Slider(x, 48 + i * 24, hand, i));
 
-        addRenderableWidget(Button.builder(
-                Component.literal("Сияющая оболочка: " + (HandConfig.glint[hand] ? "вкл" : "выкл")), b -> {
-                    HandConfig.glint[hand] = !HandConfig.glint[hand];
-                    rebuildWidgets();
-                }).bounds(x, 144, 180, 20).build());
-
         addRenderableWidget(Button.builder(Component.literal("Сбросить"), b -> {
             float[] v = HandConfig.values[hand];
             v[0] = 0;
