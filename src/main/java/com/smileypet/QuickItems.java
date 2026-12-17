@@ -55,7 +55,7 @@ public class QuickItems implements ClientModInitializer {
         for (int i = 0; i < keys.length; i++) {
             boolean pressed = false;
             while (keys[i].consumeClick()) pressed = true;
-            if (pressed && Config.on("quick") && wait == 0 && mc.screen == null && p.containerMenu == p.inventoryMenu) {
+            if (pressed && Config.on("quick." + IDS[i]) && wait == 0 && mc.screen == null && p.containerMenu == p.inventoryMenu) {
                 use(mc, p, ITEMS[i]);
             }
         }
@@ -82,7 +82,7 @@ public class QuickItems implements ClientModInitializer {
         }
         mc.gameMode.useItem(p, InteractionHand.MAIN_HAND);
         p.swing(InteractionHand.MAIN_HAND);
-        wait = 4;
+        wait = Math.round(Config.num("quick.delay", 4));
     }
 
     private void restore(Minecraft mc, LocalPlayer p) {

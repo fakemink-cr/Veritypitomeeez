@@ -65,7 +65,7 @@ public class MyModel implements ClientModInitializer {
         float speed = (float) Math.sqrt(dx * dx + dz * dz);
         swing += (Math.min(speed * 250.0F, 45.0F) - swing) * 0.4F;
         phase += Math.min(speed * 3.0F, 0.9F);
-        float step = Mth.sin(phase) * swing;
+        float step = Mth.sin(phase) * swing * Config.num("model.swing", 1);
         float hit = Mth.sin(player.getAttackAnim(1.0F) * Mth.PI) * 90.0F;
         float[] pitch = {0, step - hit, -step, -step, step};
 
@@ -78,7 +78,7 @@ public class MyModel implements ClientModInitializer {
         for (int i = 0; i < parts.length; i++) {
             double right = JOINTS[i][0];
             double px = player.getX() - c * right;
-            double py = player.getY() + JOINTS[i][1] - (i < 3 ? sneak : 0);
+            double py = player.getY() + Config.num("model.height", 0) + JOINTS[i][1] - (i < 3 ? sneak : 0);
             double pz = player.getZ() - s * right;
 
             Display.ItemDisplay part = parts[i];

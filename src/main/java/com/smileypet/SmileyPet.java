@@ -42,9 +42,9 @@ public class SmileyPet implements ClientModInitializer {
         double cos = Math.cos(rad);
         // 1.2 blocks to the right, 0.9 blocks ahead
         Vec3 target = new Vec3(
-                player.getX() - cos * 1.2 - sin * 0.9,
-                player.getY() + 1.2 + Math.sin(level.getGameTime() * 0.12) * 0.12,
-                player.getZ() - sin * 1.2 + cos * 0.9);
+                player.getX() - cos * Config.num("pet.side", 1.2F) - sin * Config.num("pet.front", 0.9F),
+                player.getY() + Config.num("pet.height", 1.2F) + Math.sin(level.getGameTime() * 0.12) * 0.12,
+                player.getZ() - sin * Config.num("pet.side", 1.2F) + cos * Config.num("pet.front", 0.9F));
 
         if (pet == null || pet.level() != level || pet.isRemoved()) {
             spawn(level, target);

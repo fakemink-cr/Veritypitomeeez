@@ -28,6 +28,44 @@ public class PvpHud implements ClientModInitializer {
         HudElementRegistry.addLast(Identifier.fromNamespaceAndPath("smileypet", "pvp_hud"), this::render);
     }
 
+    public static float[] defaults(String id) {
+        return switch (id) {
+            case "fps" -> new float[] {0.01F, 0.01F};
+            case "ping" -> new float[] {0.16F, 0.01F};
+            case "supplies" -> new float[] {0.01F, 0.12F};
+            case "effects" -> new float[] {0.01F, 0.42F};
+            case "armor" -> new float[] {0.99F, 0.5F};
+            case "warning" -> new float[] {0.5F, 0.68F};
+            default -> new float[] {0.01F, 0.97F};
+        };
+    }
+
+    /** Draws the card of one element and leaves the matrix at its top left corner. */
+    private static void begin(GuiGraphics g, String id, int w, int h) {
+        float[] def = defaults(id);
+        float scale = Config.num(id + ".scale", 1);
+        float x = Config.num(id + ".x", def[0]) * (g.guiWidth() - w * scale);
+        float y = Config.num(id + ".y", def[1]) * (g.guiHeight() - h * scale);
+        g.pose().pushMatrix();
+        g.pose().translate(x, y);
+        g.pose().scale(scale, scale);
+        if (Config.on(id + ".bg")) {
+            Ui.panel(g, 0, 0, w, h, 0x90101218);
+            g.fill(0, 3, 2, h - 3, Ui.color(id));
+        }
+    }
+
+    private static void end(GuiGraphics g) {
+        g.pose().popMatrix();
+    }
+
+    private static void line(GuiGraphics g, Minecraft mc, String id, String s) {
+        if (!Config.on(id)) return;
+        begin(g, id, mc.font.width(s) + 14, 16);
+        text(g, mc, s, 8, 4, Ui.color(id));
+        end(g);
+    }
+
     private void render(GuiGraphics g, DeltaTracker delta) {
         Minecraft mc = Minecraft.getInstance();
         LocalPlayer p = mc.player;
@@ -43,67 +81,72 @@ public class PvpHud implements ClientModInitializer {
         while (!left.isEmpty() && now - left.peek() > 1000) left.poll();
         while (!right.isEmpty() && now - right.peek() > 1000) right.poll();
 
-        // top left: fps, ping, supplies
         int ping = 0;
         if (mc.getConnection() != null) {
             PlayerInfo info = mc.getConnection().getPlayerInfo(p.getUUID());
             if (info != null) ping = info.getLatency();
         }
-        if (Config.on("fps")) text(g, mc, "FPS: " + mc.getFps(), 4, 4, 0xFFFFFFFF);
-        if (Config.on("ping")) text(g, mc, "Пинг: " + ping, 70, 4, 0xFFFFFFFF);
+        line(g, mc, "fps", "FPS " + mc.getFps());
+        line(g, mc, "ping", "Пинг " + ping + " мс");
+
         if (Config.on("supplies")) {
-            text(g, mc, "Гэпплы: " + count(p, Items.GOLDEN_APPLE), 4, 16, 0xFFFFD54A);
-            text(g, mc, "Тотемы: " + count(p, Items.TOTEM_OF_UNDYING), 4, 28, 0xFF7CFF8A);
-            text(g, mc, "Перки: " + count(p, Items.ENDER_PEARL), 4, 40, 0xFF5FE0D0);
-        }
-
-        // effect timers
-        int y = 56;
-        for (MobEffectInstance e : p.getActiveEffects()) {
-            if (!Config.on("effects")) break;
-            String time = "∞";
-            if (!e.isInfiniteDuration()) {
-                int s = e.getDuration() / 20;
-                time = s / 60 + ":" + String.format("%02d", s % 60);
+            begin(g, "supplies", 62, 76);
+            Item[] items = {Items.GOLDEN_APPLE, Items.TOTEM_OF_UNDYING, Items.ENDER_PEARL, Items.ENDER_EYE};
+            for (int i = 0; i < items.length; i++) {
+                g.renderItem(new ItemStack(items[i]), 8, 4 + i * 18);
+                text(g, mc, "x" + count(p, items[i]), 30, 8 + i * 18, Ui.color("supplies"));
             }
-            String name = e.getEffect().value().getDisplayName().getString();
-            text(g, mc, name + " " + (e.getAmplifier() + 1) + "  " + time, 4, y,
-                    !e.isInfiniteDuration() && e.getDuration() < 200 ? 0xFFFF5555 : 0xFFDDDDFF);
-            y += 11;
+            end(g);
         }
 
-        // right side: armor and item in hand with durability
-        int x = g.guiWidth() - 52;
-        int ay = g.guiHeight() / 2 - 45;
+        if (Config.on("effects") && !p.getActiveEffects().isEmpty()) {
+            begin(g, "effects", 130, p.getActiveEffects().size() * 11 + 8);
+            int y = 5;
+            for (MobEffectInstance e : p.getActiveEffects()) {
+                String time = "∞";
+                if (!e.isInfiniteDuration()) {
+                    int s = e.getDuration() / 20;
+                    time = s / 60 + ":" + String.format("%02d", s % 60);
+                }
+                String name = e.getEffect().value().getDisplayName().getString();
+                boolean ending = !e.isInfiniteDuration() && e.getDuration() < 200;
+                text(g, mc, name + " " + (e.getAmplifier() + 1) + "  " + time, 8, y,
+                        ending ? 0xFFFF5555 : Ui.color("effects"));
+                y += 11;
+            }
+            end(g);
+        }
+
         EquipmentSlot[] slots = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS,
                 EquipmentSlot.FEET, EquipmentSlot.MAINHAND};
+        float limit = Config.num("warning.limit", 15);
         boolean danger = false;
-        for (EquipmentSlot slot : slots) {
-            ItemStack stack = p.getItemBySlot(slot);
-            if (!stack.isEmpty()) {
-                if (Config.on("armor")) g.renderItem(stack, x, ay);
-                if (stack.isDamageableItem()) {
-                    int percent = 100 * (stack.getMaxDamage() - stack.getDamageValue()) / stack.getMaxDamage();
-                    if (percent <= 15) danger = true;
-                    int color = percent > 50 ? 0xFF55FF55 : percent > 15 ? 0xFFFFFF55 : 0xFFFF5555;
-                    if (Config.on("armor")) text(g, mc, percent + "%", x + 20, ay + 4, color);
-                }
+        if (Config.on("armor")) begin(g, "armor", 60, 96);
+        for (int i = 0; i < slots.length; i++) {
+            ItemStack stack = p.getItemBySlot(slots[i]);
+            if (stack.isEmpty()) continue;
+            if (Config.on("armor")) g.renderItem(stack, 6, 4 + i * 18);
+            if (!stack.isDamageableItem()) continue;
+            int percent = 100 * (stack.getMaxDamage() - stack.getDamageValue()) / stack.getMaxDamage();
+            if (percent <= limit) danger = true;
+            if (Config.on("armor")) {
+                int color = percent > 50 ? 0xFF55FF55 : percent > limit ? 0xFFFFFF55 : 0xFFFF5555;
+                text(g, mc, percent + "%", 28, 8 + i * 18, color);
             }
-            ay += 18;
         }
-        if (danger && Config.on("warning")) {
-            g.drawCenteredString(mc.font, "СЛОМАЕТСЯ!", g.guiWidth() / 2, g.guiHeight() / 2 + 20, 0xFFFF5555);
-        }
+        if (Config.on("armor")) end(g);
+        if (danger) line(g, mc, "warning", "⚠ Скоро сломается!");
 
-        // bottom left: keys and clicks per second
-        if (!Config.on("keys")) return;
-        int ky = g.guiHeight() - 92;
-        key(g, mc, mc.options.keyUp, "W", 26, ky, 20);
-        key(g, mc, mc.options.keyLeft, "A", 4, ky + 22, 20);
-        key(g, mc, mc.options.keyDown, "S", 26, ky + 22, 20);
-        key(g, mc, mc.options.keyRight, "D", 48, ky + 22, 20);
-        key(g, mc, mc.options.keyAttack, "ЛКМ " + left.size(), 4, ky + 44, 31);
-        key(g, mc, mc.options.keyUse, "ПКМ " + right.size(), 37, ky + 44, 31);
+        if (Config.on("keys")) {
+            begin(g, "keys", 72, 72);
+            key(g, mc, mc.options.keyUp, "W", 26, 4, 20);
+            key(g, mc, mc.options.keyLeft, "A", 4, 26, 20);
+            key(g, mc, mc.options.keyDown, "S", 26, 26, 20);
+            key(g, mc, mc.options.keyRight, "D", 48, 26, 20);
+            key(g, mc, mc.options.keyAttack, "Л " + left.size(), 4, 48, 31);
+            key(g, mc, mc.options.keyUse, "П " + right.size(), 37, 48, 31);
+            end(g);
+        }
     }
 
     private static int count(LocalPlayer p, Item item) {
@@ -117,7 +160,7 @@ public class PvpHud implements ClientModInitializer {
 
     private static void key(GuiGraphics g, Minecraft mc, KeyMapping key, String label, int x, int y, int w) {
         boolean down = key.isDown();
-        g.fill(x, y, x + w, y + 20, down ? 0xC0FFFFFF : 0x80000000);
+        Ui.panel(g, x, y, w, 20, down ? Ui.color("keys") : 0xA0262936);
         g.drawCenteredString(mc.font, label, x + w / 2, y + 6, down ? 0xFF000000 : 0xFFFFFFFF);
     }
 

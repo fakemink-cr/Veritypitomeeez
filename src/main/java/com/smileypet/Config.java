@@ -7,7 +7,6 @@ import java.nio.file.Path;
 import java.util.Properties;
 import net.fabricmc.loader.api.FabricLoader;
 
-/** On/off switches, everything is on by default. */
 public final class Config {
     private static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("smileypet.properties");
     private static final Properties DATA = new Properties();
@@ -27,8 +26,29 @@ public final class Config {
 
     public static void toggle(String key) {
         DATA.setProperty(key, String.valueOf(!on(key)));
+        save();
+    }
+
+    public static float num(String key, float fallback) {
+        try {
+            return Float.parseFloat(DATA.getProperty(key, String.valueOf(fallback)));
+        } catch (NumberFormatException e) {
+            return fallback;
+        }
+    }
+
+    /** Sliders call set() often, the file is written when the screen closes. */
+    public static void set(String key, float value) {
+        DATA.setProperty(key, String.valueOf(value));
+    }
+
+    public static void remove(String key) {
+        DATA.remove(key);
+    }
+
+    public static void save() {
         try (Writer w = Files.newBufferedWriter(FILE)) {
-            DATA.store(w, "switches");
+            DATA.store(w, "smileypet");
         } catch (Exception ignored) {
         }
     }
