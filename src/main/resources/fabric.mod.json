@@ -10,7 +10,8 @@
    "com.smileypet.MyModel",
    "com.smileypet.Comet",
    "com.smileypet.PvpHud",
-   "com.smileypet.QuickItems"
+   "com.smileypet.QuickItems",
+   "com.smileypet.HandMenu"
   ]
  },
  "depends": {
@@ -18,5 +19,8 @@
   "minecraft": "1.21.11",
   "java": ">=21",
   "fabric-api": "*"
- }
+ },
+ "mixins": [
+  "smileypet.mixins.json"
+ ]
 }

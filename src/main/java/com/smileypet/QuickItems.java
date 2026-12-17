@@ -18,7 +18,7 @@ import org.lwjgl.glfw.GLFW;
 public class QuickItems implements ClientModInitializer {
     private static final String[] IDS = {"eye", "scrap", "sugar", "fire", "kelp"};
     private static final int[] DEFAULTS = {
-            GLFW.GLFW_KEY_X, GLFW.GLFW_KEY_C, GLFW.GLFW_KEY_V, GLFW.GLFW_KEY_B, GLFW.GLFW_KEY_N};
+            GLFW.GLFW_KEY_X, GLFW.GLFW_KEY_C, GLFW.GLFW_KEY_G, GLFW.GLFW_KEY_B, GLFW.GLFW_KEY_N};
     private static final Item[][] ITEMS = {
             {Items.ENDER_EYE}, {Items.NETHERITE_SCRAP}, {Items.SUGAR},
             {Items.FIRE_CHARGE}, {Items.DRIED_KELP, Items.KELP}};
