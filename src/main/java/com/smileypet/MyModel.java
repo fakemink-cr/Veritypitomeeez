@@ -46,7 +46,7 @@ public class MyModel implements ClientModInitializer {
         }
 
         boolean realInvisible = player.hasEffect(MobEffects.INVISIBILITY) || player.isSpectator();
-        boolean show = !client.options.getCameraType().isFirstPerson() && !realInvisible
+        boolean show = Config.on("model") && !client.options.getCameraType().isFirstPerson() && !realInvisible
                 && !player.isSleeping() && player.isAlive();
 
         // hide the normal skin only while our model is on screen

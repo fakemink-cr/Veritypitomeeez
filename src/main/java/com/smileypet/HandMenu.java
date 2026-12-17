@@ -13,11 +13,11 @@ public class HandMenu implements ClientModInitializer {
     public void onInitializeClient() {
         HandConfig.load();
         KeyMapping key = KeyBindingHelper.registerKeyBinding(new KeyMapping(
-                "key.smileypet.hands", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_V,
+                "key.smileypet.menu", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_RIGHT_SHIFT,
                 KeyMapping.Category.register(Identifier.fromNamespaceAndPath("smileypet", "hands"))));
         ClientTickEvents.END_CLIENT_TICK.register(mc -> {
             while (key.consumeClick()) {
-                if (mc.screen == null) mc.setScreen(new HandScreen());
+                if (mc.screen == null) mc.setScreen(new MainScreen());
             }
         });
     }

@@ -31,6 +31,12 @@ public class SmileyPet implements ClientModInitializer {
         }
         if (client.isPaused()) return;
 
+        if (!Config.on("pet")) {
+            if (pet != null) pet.discard();
+            pet = null;
+            return;
+        }
+
         float rad = player.yBodyRot * Mth.DEG_TO_RAD;
         double sin = Math.sin(rad);
         double cos = Math.cos(rad);

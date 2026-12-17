@@ -13,8 +13,11 @@ public class HandScreen extends Screen {
     private static final float[] MAX = {1, 1, 1, 2};
     private int hand;
 
-    public HandScreen() {
-        super(Component.literal("Настройки рук"));
+    private final Screen parent;
+
+    public HandScreen(Screen parent) {
+        super(Component.literal("ViewModel"));
+        this.parent = parent;
     }
 
     @Override
@@ -55,7 +58,7 @@ public class HandScreen extends Screen {
     @Override
     public void onClose() {
         HandConfig.save();
-        super.onClose();
+        minecraft.setScreen(parent);
     }
 
     @Override

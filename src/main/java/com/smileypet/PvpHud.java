@@ -49,14 +49,18 @@ public class PvpHud implements ClientModInitializer {
             PlayerInfo info = mc.getConnection().getPlayerInfo(p.getUUID());
             if (info != null) ping = info.getLatency();
         }
-        text(g, mc, "FPS: " + mc.getFps() + "   Пинг: " + ping, 4, 4, 0xFFFFFFFF);
-        text(g, mc, "Гэпплы: " + count(p, Items.GOLDEN_APPLE), 4, 16, 0xFFFFD54A);
-        text(g, mc, "Тотемы: " + count(p, Items.TOTEM_OF_UNDYING), 4, 28, 0xFF7CFF8A);
-        text(g, mc, "Перки: " + count(p, Items.ENDER_PEARL), 4, 40, 0xFF5FE0D0);
+        if (Config.on("fps")) text(g, mc, "FPS: " + mc.getFps(), 4, 4, 0xFFFFFFFF);
+        if (Config.on("ping")) text(g, mc, "Пинг: " + ping, 70, 4, 0xFFFFFFFF);
+        if (Config.on("supplies")) {
+            text(g, mc, "Гэпплы: " + count(p, Items.GOLDEN_APPLE), 4, 16, 0xFFFFD54A);
+            text(g, mc, "Тотемы: " + count(p, Items.TOTEM_OF_UNDYING), 4, 28, 0xFF7CFF8A);
+            text(g, mc, "Перки: " + count(p, Items.ENDER_PEARL), 4, 40, 0xFF5FE0D0);
+        }
 
         // effect timers
         int y = 56;
         for (MobEffectInstance e : p.getActiveEffects()) {
+            if (!Config.on("effects")) break;
             String time = "∞";
             if (!e.isInfiniteDuration()) {
                 int s = e.getDuration() / 20;
@@ -77,21 +81,22 @@ public class PvpHud implements ClientModInitializer {
         for (EquipmentSlot slot : slots) {
             ItemStack stack = p.getItemBySlot(slot);
             if (!stack.isEmpty()) {
-                g.renderItem(stack, x, ay);
+                if (Config.on("armor")) g.renderItem(stack, x, ay);
                 if (stack.isDamageableItem()) {
                     int percent = 100 * (stack.getMaxDamage() - stack.getDamageValue()) / stack.getMaxDamage();
                     if (percent <= 15) danger = true;
                     int color = percent > 50 ? 0xFF55FF55 : percent > 15 ? 0xFFFFFF55 : 0xFFFF5555;
-                    text(g, mc, percent + "%", x + 20, ay + 4, color);
+                    if (Config.on("armor")) text(g, mc, percent + "%", x + 20, ay + 4, color);
                 }
             }
             ay += 18;
         }
-        if (danger) {
+        if (danger && Config.on("warning")) {
             g.drawCenteredString(mc.font, "СЛОМАЕТСЯ!", g.guiWidth() / 2, g.guiHeight() / 2 + 20, 0xFFFF5555);
         }
 
         // bottom left: keys and clicks per second
+        if (!Config.on("keys")) return;
         int ky = g.guiHeight() - 92;
         key(g, mc, mc.options.keyUp, "W", 26, ky, 20);
         key(g, mc, mc.options.keyLeft, "A", 4, ky + 22, 20);
