@@ -50,8 +50,8 @@ public class PvpHud implements ClientModInitializer {
         g.pose().translate(x, y);
         g.pose().scale(scale, scale);
         if (Config.on(id + ".bg")) {
-            Ui.panel(g, 0, 0, w, h, 0x90101218);
-            g.fill(0, 3, 2, h - 3, Ui.color(id));
+            Ui.rrect(g, 0, 0, w, h, 4, 0xC01B1E2B, 0xC00E1017);
+            Ui.rrect(g, 3, 4, 2, h - 8, 1, Ui.color(id), Ui.color(id));
         }
     }
 

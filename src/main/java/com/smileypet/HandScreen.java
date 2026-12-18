@@ -47,6 +47,8 @@ public class HandScreen extends Screen {
     // no blur and no darkening, so the hands stay visible while you tune them
     @Override
     public void renderBackground(GuiGraphics g, int mouseX, int mouseY, float delta) {
+        Ui.shadow(g, width / 2 - 100, 10, 200, 190, 10);
+        Ui.rrect(g, width / 2 - 100, 10, 200, 190, 10, 0xF01B1E2B, 0xF00E1017);
     }
 
     @Override
