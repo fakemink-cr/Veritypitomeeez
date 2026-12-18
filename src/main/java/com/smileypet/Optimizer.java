@@ -3,7 +3,7 @@ package com.smileypet;
 import net.minecraft.client.CloudStatus;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
-import net.minecraft.client.ParticleStatus;
+import net.minecraft.server.level.ParticleStatus;
 
 /** Lowers only performance related video options. Language, sound, FOV, GUI scale and keys are never touched. */
 public final class Optimizer {
@@ -56,3 +56,4 @@ public final class Optimizer {
         Config.save();
     }
 }
+
