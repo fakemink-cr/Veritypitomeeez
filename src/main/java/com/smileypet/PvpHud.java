@@ -1,6 +1,8 @@
 package com.smileypet;
 
 import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.List;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.minecraft.client.DeltaTracker;
@@ -11,6 +13,7 @@ import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -18,6 +21,7 @@ import net.minecraft.world.item.Items;
 
 /** Information only HUD: it never aims, clicks or moves for the player. */
 public class PvpHud implements ClientModInitializer {
+    private static final int DIM = 0xFF8A90A8;
     private final ArrayDeque<Long> left = new ArrayDeque<>();
     private final ArrayDeque<Long> right = new ArrayDeque<>();
     private boolean leftWas;
@@ -31,39 +35,44 @@ public class PvpHud implements ClientModInitializer {
     public static float[] defaults(String id) {
         return switch (id) {
             case "fps" -> new float[] {0.01F, 0.01F};
-            case "ping" -> new float[] {0.16F, 0.01F};
-            case "supplies" -> new float[] {0.01F, 0.12F};
+            case "ping" -> new float[] {0.14F, 0.01F};
+            case "supplies" -> new float[] {0.01F, 0.1F};
             case "effects" -> new float[] {0.01F, 0.42F};
-            case "armor" -> new float[] {0.99F, 0.5F};
+            case "armor" -> new float[] {0.99F, 0.45F};
             case "warning" -> new float[] {0.5F, 0.68F};
             default -> new float[] {0.01F, 0.97F};
         };
     }
 
-    /** Draws the card of one element and leaves the matrix at its top left corner. */
-    private static void begin(GuiGraphics g, String id, int w, int h) {
+    /** Opens the card of one element; the matrix stays moved until end(). */
+    private static void begin(GuiGraphics g, String id, int w, int h, int accent) {
         float[] def = defaults(id);
-        float scale = Config.num(id + ".scale", 1);
+        float scale = Config.num(id + ".scale", 1) * Config.num("hud.scale", 1);
         float x = Config.num(id + ".x", def[0]) * (g.guiWidth() - w * scale);
         float y = Config.num(id + ".y", def[1]) * (g.guiHeight() - h * scale);
         g.pose().pushMatrix();
         g.pose().translate(x, y);
         g.pose().scale(scale, scale);
         if (Config.on(id + ".bg")) {
-            Ui.rrect(g, 0, 0, w, h, 4, 0xC01B1E2B, 0xC00E1017);
-            Ui.rrect(g, 3, 4, 2, h - 8, 1, Ui.color(id), Ui.color(id));
+            float radius = Config.num("hud.radius", 5);
+            int a = Math.round(Config.num("hud.opacity", 0.85F) * 255) & 255;
+            Ui.rrect(g, -1, -1, w + 2, h + 2, radius + 1, Ui.alpha(accent, 0x80), Ui.alpha(accent, 0x28));
+            Ui.rrect(g, 0, 0, w, h, radius, Ui.alpha(0x1D2030, a), Ui.alpha(0x0E1017, a));
         }
+    }
+
+    private static void begin(GuiGraphics g, String id, int w, int h) {
+        begin(g, id, w, h, Ui.color(id));
     }
 
     private static void end(GuiGraphics g) {
         g.pose().popMatrix();
     }
 
-    private static void line(GuiGraphics g, Minecraft mc, String id, String s) {
-        if (!Config.on(id)) return;
-        begin(g, id, Ui.width(mc.font, s) + 14, 16);
-        text(g, mc, s, 8, 4, Ui.color(id));
-        end(g);
+    private static int good(float value, float great, float ok, boolean higherIsBetter) {
+        boolean top = higherIsBetter ? value >= great : value <= great;
+        boolean mid = higherIsBetter ? value >= ok : value <= ok;
+        return top ? 0xFF58E27A : mid ? 0xFFFFD54A : 0xFFFF5F5F;
     }
 
     private void render(GuiGraphics g, DeltaTracker delta) {
@@ -81,43 +90,64 @@ public class PvpHud implements ClientModInitializer {
         while (!left.isEmpty() && now - left.peek() > 1000) left.poll();
         while (!right.isEmpty() && now - right.peek() > 1000) right.poll();
 
-        int ping = 0;
-        if (mc.getConnection() != null) {
-            PlayerInfo info = mc.getConnection().getPlayerInfo(p.getUUID());
-            if (info != null) ping = info.getLatency();
+        if (Config.on("fps")) {
+            int fps = mc.getFps();
+            int color = good(fps, 100, 50, true);
+            String value = String.valueOf(fps);
+            begin(g, "fps", 30 + Ui.width(mc.font, "FPS") + Ui.width(mc.font, value), 18);
+            Ui.rrect(g, 7, 7, 4, 4, 2, color, color);
+            Ui.text(g, mc.font, "FPS", 16, 5, DIM);
+            Ui.text(g, mc.font, value, 20 + Ui.width(mc.font, "FPS"), 5, color);
+            end(g);
         }
-        line(g, mc, "fps", "FPS " + mc.getFps());
-        line(g, mc, "ping", "Пинг " + ping + " мс");
+
+        if (Config.on("ping")) {
+            int ping = 0;
+            if (mc.getConnection() != null) {
+                PlayerInfo info = mc.getConnection().getPlayerInfo(p.getUUID());
+                if (info != null) ping = info.getLatency();
+            }
+            int color = good(ping, 60, 130, false);
+            int lit = ping < 60 ? 4 : ping < 100 ? 3 : ping < 160 ? 2 : 1;
+            String value = ping + " мс";
+            begin(g, "ping", 34 + Ui.width(mc.font, value), 18);
+            for (int i = 0; i < 4; i++) {
+                int c = i < lit ? color : 0xFF3A3F55;
+                Ui.rrect(g, 8 + i * 3.5F, 13 - (i + 1) * 2, 2.5F, (i + 1) * 2, 1, c, c);
+            }
+            Ui.text(g, mc.font, value, 26, 5, color);
+            end(g);
+        }
 
         if (Config.on("supplies")) {
-            begin(g, "supplies", 62, 76);
+            begin(g, "supplies", 62, 4 * 19 + 6);
             Item[] items = {Items.GOLDEN_APPLE, Items.TOTEM_OF_UNDYING, Items.ENDER_PEARL, Items.ENDER_EYE};
             for (int i = 0; i < items.length; i++) {
-                g.renderItem(new ItemStack(items[i]), 8, 4 + i * 18);
-                text(g, mc, "x" + count(p, items[i]), 30, 8 + i * 18, Ui.color("supplies"));
+                g.renderItem(new ItemStack(items[i]), 6, 5 + i * 19);
+                Ui.text(g, mc.font, "x" + count(p, items[i]), 28, 9 + i * 19, Ui.color("supplies"));
             }
             end(g);
         }
 
-        java.util.List<MobEffectInstance> shown = new java.util.ArrayList<>();
+        List<MobEffectInstance> shown = new ArrayList<>();
         for (MobEffectInstance e : p.getActiveEffects()) {
-            if (Config.on("fullbright") && e.getEffect().is(net.minecraft.world.effect.MobEffects.NIGHT_VISION)) continue;
+            if (Config.on("fullbright") && e.getEffect().is(MobEffects.NIGHT_VISION)) continue;
             shown.add(e);
         }
         if (Config.on("effects") && !shown.isEmpty()) {
-            begin(g, "effects", 130, shown.size() * 11 + 8);
-            int y = 5;
+            begin(g, "effects", 140, shown.size() * 13 + 8);
+            int y = 6;
             for (MobEffectInstance e : shown) {
                 String time = "∞";
                 if (!e.isInfiniteDuration()) {
                     int s = e.getDuration() / 20;
                     time = s / 60 + ":" + String.format("%02d", s % 60);
                 }
-                String name = e.getEffect().value().getDisplayName().getString();
+                String name = e.getEffect().value().getDisplayName().getString() + " " + (e.getAmplifier() + 1);
                 boolean ending = !e.isInfiniteDuration() && e.getDuration() < 200;
-                text(g, mc, name + " " + (e.getAmplifier() + 1) + "  " + time, 8, y,
-                        ending ? 0xFFFF5555 : Ui.color("effects"));
-                y += 11;
+                Ui.text(g, mc.font, name, 8, y, ending ? 0xFFFF6B6B : Ui.color("effects"));
+                Ui.text(g, mc.font, time, 132 - Ui.width(mc.font, time), y, ending ? 0xFFFF6B6B : DIM);
+                y += 13;
             }
             end(g);
         }
@@ -126,30 +156,45 @@ public class PvpHud implements ClientModInitializer {
                 EquipmentSlot.FEET, EquipmentSlot.MAINHAND};
         float limit = Config.num("warning.limit", 15);
         boolean danger = false;
-        if (Config.on("armor")) begin(g, "armor", 60, 96);
+        boolean any = false;
+        for (EquipmentSlot slot : slots) {
+            if (!p.getItemBySlot(slot).isEmpty()) any = true;
+        }
+        if (Config.on("armor") && any) begin(g, "armor", 78, 5 * 19 + 6);
         for (int i = 0; i < slots.length; i++) {
             ItemStack stack = p.getItemBySlot(slots[i]);
             if (stack.isEmpty()) continue;
-            if (Config.on("armor")) g.renderItem(stack, 6, 4 + i * 18);
+            int rowY = 5 + i * 19;
+            if (Config.on("armor")) g.renderItem(stack, 6, rowY);
             if (!stack.isDamageableItem()) continue;
             int percent = 100 * (stack.getMaxDamage() - stack.getDamageValue()) / stack.getMaxDamage();
             if (percent <= limit) danger = true;
             if (Config.on("armor")) {
-                int color = percent > 50 ? 0xFF55FF55 : percent > limit ? 0xFFFFFF55 : 0xFFFF5555;
-                text(g, mc, percent + "%", 28, 8 + i * 18, color);
+                int color = percent > 50 ? 0xFF58E27A : percent > limit ? 0xFFFFD54A : 0xFFFF5F5F;
+                Ui.text(g, mc.font, percent + "%", 28, rowY, color);
+                Ui.rrect(g, 28, rowY + 11, 44, 3, 1.5F, 0xFF2A2E40, 0xFF2A2E40);
+                Ui.rrect(g, 28, rowY + 11, Math.max(3, 44 * percent / 100F), 3, 1.5F, color, color);
             }
         }
-        if (Config.on("armor")) end(g);
-        if (danger) line(g, mc, "warning", "⚠ Скоро сломается!");
+        if (Config.on("armor") && any) end(g);
+
+        if (danger && Config.on("warning")) {
+            String s = "Скоро сломается!";
+            int pulse = 0xA0 + (int) (0x5F * (0.5 + 0.5 * Math.sin(System.currentTimeMillis() / 220.0)));
+            begin(g, "warning", Ui.width(mc.font, s) + 34, 22, Ui.alpha(0xFF4D4D, pulse));
+            Ui.rrect(g, 9, 8, 6, 6, 3, 0xFFFF5F5F, 0xFFFF5F5F);
+            Ui.text(g, mc.font, s, 22, 6, 0xFFFF8A8A);
+            end(g);
+        }
 
         if (Config.on("keys")) {
-            begin(g, "keys", 72, 72);
-            key(g, mc, mc.options.keyUp, "W", 26, 4, 20);
-            key(g, mc, mc.options.keyLeft, "A", 4, 26, 20);
-            key(g, mc, mc.options.keyDown, "S", 26, 26, 20);
-            key(g, mc, mc.options.keyRight, "D", 48, 26, 20);
-            key(g, mc, mc.options.keyAttack, "Л " + left.size(), 4, 48, 31);
-            key(g, mc, mc.options.keyUse, "П " + right.size(), 37, 48, 31);
+            begin(g, "keys", 76, 76);
+            key(g, mc, mc.options.keyUp, "W", 28, 5, 20);
+            key(g, mc, mc.options.keyLeft, "A", 5, 28, 20);
+            key(g, mc, mc.options.keyDown, "S", 28, 28, 20);
+            key(g, mc, mc.options.keyRight, "D", 51, 28, 20);
+            key(g, mc, mc.options.keyAttack, "ЛКМ " + left.size(), 5, 51, 32);
+            key(g, mc, mc.options.keyUse, "ПКМ " + right.size(), 39, 51, 32);
             end(g);
         }
     }
@@ -165,11 +210,10 @@ public class PvpHud implements ClientModInitializer {
 
     private static void key(GuiGraphics g, Minecraft mc, KeyMapping key, String label, int x, int y, int w) {
         boolean down = key.isDown();
-        Ui.panel(g, x, y, w, 20, down ? Ui.color("keys") : 0xA0262936);
-        Ui.text(g, mc.font, label, x + w / 2 - Ui.width(mc.font, label) / 2, y + 6, down ? 0xFF111111 : 0xFFFFFFFF);
-    }
-
-    private static void text(GuiGraphics g, Minecraft mc, String s, int x, int y, int color) {
-        Ui.text(g, mc.font, s, x, y, color);
+        int accent = Ui.color("keys");
+        if (down) Ui.rrect(g, x - 1, y - 1, w + 2, 22, 6, Ui.alpha(accent, 0x70), Ui.alpha(accent, 0x30));
+        Ui.rrect(g, x, y, w, 20, 5, down ? accent : 0xFF2A2E40, down ? Ui.alpha(accent, 0xE0) : 0xFF20232F);
+        Ui.text(g, mc.font, label, x + w / 2 - Ui.width(mc.font, label) / 2, y + 5,
+                down ? 0xFF14151C : 0xFFE6E8F0);
     }
 }

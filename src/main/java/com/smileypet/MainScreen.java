@@ -7,12 +7,12 @@ import net.minecraft.network.chat.Component;
 
 public class MainScreen extends Screen {
     private static final String[] TABS = {"Visual", "Utilities", "PvP"};
-    private static final String[] TAB_INFO = {"Внешний вид и показатели", "Скоро здесь что-то появится", "Для боёв"};
+    private static final String[] TAB_INFO = {"Внешний вид и показатели", "Производительность", "Для боёв"};
     private static final String[][][] CARDS = {
             {{"model", "Моя модель"}, {"pet", "Питомец"}, {"viewmodel", "ViewModel"},
-                    {"armor", "Броня"}, {"effects", "Эффекты"}, {"fps", "FPS"},
-                    {"ping", "Пинг"}, {"supplies", "Расходники"}, {"fullbright", "Fullbright"}},
-            {},
+                    {"hudstyle", "Стиль HUD"}, {"armor", "Броня"}, {"effects", "Эффекты"},
+                    {"fps", "FPS"}, {"ping", "Пинг"}, {"supplies", "Расходники"}, {"fullbright", "Fullbright"}},
+            {{"optimization", "Optimization"}},
             {{"keys", "Клавиши и CPS"}, {"warning", "Поломка брони"}, {"fthelper", "FTHelper"}}};
     private static int tab;
 
@@ -69,7 +69,7 @@ public class MainScreen extends Screen {
             int cx = cardX(i);
             int cy = cardY(i);
             boolean hover = inside(mouseX, mouseY, cx, cy, 118, 34);
-            boolean open = key.equals("viewmodel");
+            boolean open = key.equals("viewmodel") || key.equals("hudstyle");
             boolean on = open || Config.on(key);
             Ui.rrect(g, cx, cy, 118, 34, 8, hover ? 0xFF2E3348 : 0xFF252A3B, hover ? 0xFF262A3C : 0xFF1E2230);
             Ui.text(g, font, CARDS[tab][i][1], cx + 10, cy + 8, 0xFFFFFFFF);
@@ -109,10 +109,13 @@ public class MainScreen extends Screen {
             String key = CARDS[tab][i][0];
             if (key.equals("viewmodel")) {
                 minecraft.setScreen(new HandScreen(this));
+            } else if (key.equals("hudstyle")) {
+                minecraft.setScreen(new SettingsScreen(this, key, CARDS[tab][i][1]));
             } else if (event.button() == 1 && !key.equals("fullbright")) {
                 minecraft.setScreen(new SettingsScreen(this, key, CARDS[tab][i][1]));
             } else {
                 Config.toggle(key);
+                if (key.equals("optimization")) Optimizer.sync(minecraft);
             }
             return true;
         }

@@ -3,7 +3,8 @@
  "package": "com.smileypet.mixin",
  "compatibilityLevel": "JAVA_21",
  "client": [
-  "ItemInHandMixin"
+  "ItemInHandMixin",
+  "ArmorHideMixin"
  ],
  "injectors": {
   "defaultRequire": 1

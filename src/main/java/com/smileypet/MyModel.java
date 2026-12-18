@@ -22,6 +22,7 @@ public class MyModel implements ClientModInitializer {
             {4 / 16.0, 6.7 / 16.0, 0}, {-4 / 16.0, 6.7 / 16.0, 0}};
 
     private final Display.ItemDisplay[] parts = new Display.ItemDisplay[NAMES.length];
+    public static boolean active;
     private ClientLevel world;
     private float phase;
     private float swing;
@@ -35,6 +36,7 @@ public class MyModel implements ClientModInitializer {
         ClientLevel level = client.level;
         LocalPlayer player = client.player;
         if (level == null || player == null) {
+            active = false;
             world = null;
             return;
         }
@@ -51,6 +53,7 @@ public class MyModel implements ClientModInitializer {
 
         // hide the normal skin only while our model is on screen
         player.setInvisible(show || realInvisible);
+        active = show;
 
         if (!show) {
             for (int i = 0; i < parts.length; i++) {

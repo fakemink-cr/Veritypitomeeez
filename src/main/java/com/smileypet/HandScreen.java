@@ -54,7 +54,8 @@ public class HandScreen extends Screen {
     @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float delta) {
         super.render(g, mouseX, mouseY, delta);
-        g.drawCenteredString(font, title, width / 2, 10, 0xFFFFD54A);
+        Ui.text(g, font, "ViewModel", width / 2 - Ui.width(font, "ViewModel") / 2, 17, 0xFFFFC83D);
+        Ui.text(g, font, "Контур руки: в настройках шейдера", width / 2 - 90, 190, 0xFF6C7289);
     }
 
     @Override

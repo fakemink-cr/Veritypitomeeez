@@ -20,7 +20,7 @@ public final class Config {
         }
     }
 
-    private static final java.util.Set<String> OFF_BY_DEFAULT = java.util.Set.of("fullbright");
+    private static final java.util.Set<String> OFF_BY_DEFAULT = java.util.Set.of("fullbright", "optimization");
 
     public static boolean on(String key) {
         String v = DATA.getProperty(key);

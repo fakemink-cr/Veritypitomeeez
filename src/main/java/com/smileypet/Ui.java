@@ -65,6 +65,10 @@ public final class Ui {
         g.drawString(font, t(s), x, y, color, false);
     }
 
+    public static int alpha(int color, int a) {
+        return (a << 24) | (color & 0xFFFFFF);
+    }
+
     public static void panel(GuiGraphics g, int x, int y, int w, int h, int color) {
         rrect(g, x, y, w, h, 3, color, color);
     }
