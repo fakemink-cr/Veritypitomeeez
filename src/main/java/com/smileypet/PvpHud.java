@@ -61,7 +61,7 @@ public class PvpHud implements ClientModInitializer {
 
     private static void line(GuiGraphics g, Minecraft mc, String id, String s) {
         if (!Config.on(id)) return;
-        begin(g, id, mc.font.width(s) + 14, 16);
+        begin(g, id, Ui.width(mc.font, s) + 14, 16);
         text(g, mc, s, 8, 4, Ui.color(id));
         end(g);
     }
@@ -99,10 +99,15 @@ public class PvpHud implements ClientModInitializer {
             end(g);
         }
 
-        if (Config.on("effects") && !p.getActiveEffects().isEmpty()) {
-            begin(g, "effects", 130, p.getActiveEffects().size() * 11 + 8);
+        java.util.List<MobEffectInstance> shown = new java.util.ArrayList<>();
+        for (MobEffectInstance e : p.getActiveEffects()) {
+            if (Config.on("fullbright") && e.getEffect().is(net.minecraft.world.effect.MobEffects.NIGHT_VISION)) continue;
+            shown.add(e);
+        }
+        if (Config.on("effects") && !shown.isEmpty()) {
+            begin(g, "effects", 130, shown.size() * 11 + 8);
             int y = 5;
-            for (MobEffectInstance e : p.getActiveEffects()) {
+            for (MobEffectInstance e : shown) {
                 String time = "∞";
                 if (!e.isInfiniteDuration()) {
                     int s = e.getDuration() / 20;
@@ -161,10 +166,10 @@ public class PvpHud implements ClientModInitializer {
     private static void key(GuiGraphics g, Minecraft mc, KeyMapping key, String label, int x, int y, int w) {
         boolean down = key.isDown();
         Ui.panel(g, x, y, w, 20, down ? Ui.color("keys") : 0xA0262936);
-        g.drawCenteredString(mc.font, label, x + w / 2, y + 6, down ? 0xFF000000 : 0xFFFFFFFF);
+        Ui.text(g, mc.font, label, x + w / 2 - Ui.width(mc.font, label) / 2, y + 6, down ? 0xFF111111 : 0xFFFFFFFF);
     }
 
     private static void text(GuiGraphics g, Minecraft mc, String s, int x, int y, int color) {
-        g.drawString(mc.font, s, x, y, color);
+        Ui.text(g, mc.font, s, x, y, color);
     }
 }

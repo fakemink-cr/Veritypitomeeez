@@ -1,0 +1,1 @@
+ui.ttf is the Inter typeface (c) The Inter Project Authors, licensed under the SIL Open Font License 1.1 (https://openfontlicense.org).

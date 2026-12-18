@@ -1,10 +1,17 @@
 package com.smileypet;
 
+import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.FontDescription;
+import net.minecraft.network.chat.Style;
+import net.minecraft.resources.Identifier;
 
 public final class Ui {
     public static final int[] COLORS = {0xFFFFC83D, 0xFF4FD8FF, 0xFF7CFF8A, 0xFFFF6B8A, 0xFFB388FF, 0xFFFFFFFF};
     public static final String[] COLOR_NAMES = {"золотой", "голубой", "зелёный", "розовый", "фиолетовый", "белый"};
+    private static final Style STYLE = Style.EMPTY.withFont(
+            new FontDescription.Resource(Identifier.fromNamespaceAndPath("smileypet", "ui")));
     private static final int SS = 4; // supersampling: one step = 1/4 of a GUI pixel
 
     public static int color(String key) {
@@ -44,6 +51,18 @@ public final class Ui {
                     lerp(top, bottom, (double) (H - R) / H));
         }
         g.pose().popMatrix();
+    }
+
+    public static Component t(String s) {
+        return Component.literal(s).withStyle(STYLE);
+    }
+
+    public static int width(Font font, String s) {
+        return font.width(t(s));
+    }
+
+    public static void text(GuiGraphics g, Font font, String s, int x, int y, int color) {
+        g.drawString(font, t(s), x, y, color, false);
     }
 
     public static void panel(GuiGraphics g, int x, int y, int w, int h, int color) {

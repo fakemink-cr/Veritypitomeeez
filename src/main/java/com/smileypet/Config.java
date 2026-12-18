@@ -20,8 +20,11 @@ public final class Config {
         }
     }
 
+    private static final java.util.Set<String> OFF_BY_DEFAULT = java.util.Set.of("fullbright");
+
     public static boolean on(String key) {
-        return !"false".equals(DATA.getProperty(key));
+        String v = DATA.getProperty(key);
+        return v == null ? !OFF_BY_DEFAULT.contains(key) : !"false".equals(v);
     }
 
     public static void toggle(String key) {

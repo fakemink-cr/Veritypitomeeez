@@ -24,7 +24,7 @@ public class SettingsScreen extends Screen {
 
     private List<Option> options() {
         List<Option> list = new ArrayList<>();
-        if (id.startsWith("quick.")) {
+        if (id.equals("fthelper")) {
             list.add(new Option("quick.delay", "Возврат, тиков", 2, 15, 4));
         } else if (id.equals("pet")) {
             list.add(new Option("pet.side", "Вбок", -3, 3, 1.2F));
@@ -44,7 +44,7 @@ public class SettingsScreen extends Screen {
     }
 
     private boolean isHud() {
-        return !id.startsWith("quick.") && !id.equals("pet") && !id.equals("model");
+        return !id.equals("fthelper") && !id.equals("pet") && !id.equals("model") && !id.equals("fullbright");
     }
 
     @Override
@@ -68,8 +68,19 @@ public class SettingsScreen extends Screen {
                     }).bounds(x + 102, y, 98, 20).build());
             y += 23;
         }
-        if (id.startsWith("quick.")) {
-            addRenderableWidget(Button.builder(Component.literal("Назначить клавишу"),
+        if (id.equals("fthelper")) {
+            String[][] items = {{"quick.eye", "Око Эндера"}, {"quick.scrap", "Незер. лом"}, {"quick.sugar", "Сахар"},
+                    {"quick.fire", "Огн. шар"}, {"quick.kelp", "Ламинария"}};
+            for (int i = 0; i < items.length; i++) {
+                String key = items[i][0];
+                addRenderableWidget(Button.builder(
+                        Component.literal(items[i][1] + ": " + (Config.on(key) ? "вкл" : "выкл")), b -> {
+                            Config.toggle(key);
+                            rebuildWidgets();
+                        }).bounds(x + (i % 2) * 102, y + (i / 2) * 23, 98, 20).build());
+            }
+            y += 69;
+            addRenderableWidget(Button.builder(Component.literal("Назначить клавиши"),
                     b -> minecraft.setScreen(new KeyBindsScreen(this, minecraft.options)))
                     .bounds(x, y, 200, 20).build());
             y += 23;
@@ -87,8 +98,8 @@ public class SettingsScreen extends Screen {
     // no blur: the HUD and the world stay visible while you tune them
     @Override
     public void renderBackground(GuiGraphics g, int mouseX, int mouseY, float delta) {
-        Ui.shadow(g, width / 2 - 110, 10, 220, 160, 10);
-        Ui.rrect(g, width / 2 - 110, 10, 220, 160, 10, 0xF01B1E2B, 0xF00E1017);
+        Ui.shadow(g, width / 2 - 110, 10, 220, 185, 10);
+        Ui.rrect(g, width / 2 - 110, 10, 220, 185, 10, 0xF01B1E2B, 0xF00E1017);
     }
 
     @Override

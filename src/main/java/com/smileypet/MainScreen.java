@@ -7,14 +7,13 @@ import net.minecraft.network.chat.Component;
 
 public class MainScreen extends Screen {
     private static final String[] TABS = {"Visual", "Utilities", "PvP"};
-    private static final String[] TAB_INFO = {"Внешний вид", "Полезные показатели", "Для боёв"};
+    private static final String[] TAB_INFO = {"Внешний вид и показатели", "Скоро здесь что-то появится", "Для боёв"};
     private static final String[][][] CARDS = {
             {{"model", "Моя модель"}, {"pet", "Питомец"}, {"viewmodel", "ViewModel"},
-                    {"armor", "Броня"}, {"effects", "Эффекты"}},
-            {{"fps", "FPS"}, {"ping", "Пинг"}, {"supplies", "Расходники"}},
-            {{"keys", "Клавиши и CPS"}, {"warning", "Поломка брони"}, {"quick.eye", "Око Эндера"},
-                    {"quick.scrap", "Незеритовый лом"}, {"quick.sugar", "Сахар"},
-                    {"quick.fire", "Огненный шар"}, {"quick.kelp", "Ламинария"}}};
+                    {"armor", "Броня"}, {"effects", "Эффекты"}, {"fps", "FPS"},
+                    {"ping", "Пинг"}, {"supplies", "Расходники"}, {"fullbright", "Fullbright"}},
+            {},
+            {{"keys", "Клавиши и CPS"}, {"warning", "Поломка брони"}, {"fthelper", "FTHelper"}}};
     private static int tab;
 
     public MainScreen() {
@@ -26,7 +25,7 @@ public class MainScreen extends Screen {
     }
 
     private int top() {
-        return height / 2 - 100;
+        return height / 2 - 115;
     }
 
     @Override
@@ -34,9 +33,9 @@ public class MainScreen extends Screen {
         super.renderBackground(g, mouseX, mouseY, delta); // blurred world behind the window
         int x = left();
         int y = top();
-        Ui.shadow(g, x, y, 360, 200, 10);
-        Ui.rrect(g, x, y, 360, 200, 10, 0xF01B1E2B, 0xF00E1017);
-        Ui.rrect(g, x + 6, y + 6, 92, 188, 8, 0xFF232736, 0xFF171A25);
+        Ui.shadow(g, x, y, 360, 230, 10);
+        Ui.rrect(g, x, y, 360, 230, 10, 0xF01B1E2B, 0xF00E1017);
+        Ui.rrect(g, x + 6, y + 6, 92, 218, 8, 0xFF232736, 0xFF171A25);
         Ui.rrect(g, x + 106, y + 26, 248, 1, 0.5F, 0x00FFC83D, 0xFFFFC83D);
     }
 
@@ -45,8 +44,8 @@ public class MainScreen extends Screen {
         super.render(g, mouseX, mouseY, delta);
         int x = left();
         int y = top();
-        g.drawString(font, "SmileyPet", x + 18, y + 16, 0xFFFFC83D, false);
-        g.drawString(font, "v1.0", x + 18, y + 27, 0xFF6C7289, false);
+        Ui.text(g, font, "SmileyPet", x + 18, y + 16, 0xFFFFC83D);
+        Ui.text(g, font, "v1.0", x + 18, y + 27, 0xFF6C7289);
 
         for (int i = 0; i < TABS.length; i++) {
             int ty = y + 46 + i * 28;
@@ -55,13 +54,16 @@ public class MainScreen extends Screen {
             if (active) Ui.rrect(g, x + 12, ty, 80, 22, 7, 0xFF3A3F57, 0xFF2B2F44);
             else if (hover) Ui.rrect(g, x + 12, ty, 80, 22, 7, 0xFF2A2E40, 0xFF2A2E40);
             if (active) Ui.rrect(g, x + 12, ty + 5, 2.5F, 12, 1.2F, 0xFFFFC83D, 0xFFFFC83D);
-            g.drawString(font, TABS[i], x + 24, ty + 7, active ? 0xFFFFFFFF : 0xFF9BA1B8, false);
+            Ui.text(g, font, TABS[i], x + 24, ty + 7, active ? 0xFFFFFFFF : 0xFF9BA1B8);
         }
-        g.drawString(font, "Right Shift", x + 18, y + 180, 0xFF565C73, false);
+        Ui.text(g, font, "Right Shift", x + 18, y + 210, 0xFF565C73);
 
-        g.drawString(font, TABS[tab], x + 114, y + 10, 0xFFFFFFFF, false);
-        g.drawString(font, TAB_INFO[tab] + "   ·   ЛКМ вкл/выкл   ПКМ настройки", x + 114, y + 19, 0xFF7A8098, false);
+        Ui.text(g, font, TABS[tab], x + 114, y + 10, 0xFFFFFFFF);
+        Ui.text(g, font, TAB_INFO[tab] + "   ·   ЛКМ вкл/выкл   ПКМ настройки", x + 114, y + 19, 0xFF7A8098);
 
+        if (CARDS[tab].length == 0) {
+            Ui.text(g, font, "Пока пусто", x + 114, y + 50, 0xFF565C73);
+        }
         for (int i = 0; i < CARDS[tab].length; i++) {
             String key = CARDS[tab][i][0];
             int cx = cardX(i);
@@ -70,9 +72,9 @@ public class MainScreen extends Screen {
             boolean open = key.equals("viewmodel");
             boolean on = open || Config.on(key);
             Ui.rrect(g, cx, cy, 118, 34, 8, hover ? 0xFF2E3348 : 0xFF252A3B, hover ? 0xFF262A3C : 0xFF1E2230);
-            g.drawString(font, CARDS[tab][i][1], cx + 10, cy + 8, 0xFFFFFFFF, false);
-            g.drawString(font, open ? "Открыть" : on ? "Включено" : "Выключено", cx + 10, cy + 20,
-                    open ? 0xFFFFC83D : on ? 0xFF7CFF8A : 0xFF6C7289, false);
+            Ui.text(g, font, CARDS[tab][i][1], cx + 10, cy + 8, 0xFFFFFFFF);
+            Ui.text(g, font, open ? "Открыть" : on ? "Включено" : "Выключено", cx + 10, cy + 20,
+                    open ? 0xFFFFC83D : on ? 0xFF7CFF8A : 0xFF6C7289);
             if (!open) {
                 Ui.rrect(g, cx + 88, cy + 11, 24, 12, 6, on ? 0xFF58E27A : 0xFF4A5068, on ? 0xFF2FB955 : 0xFF3A3F55);
                 Ui.rrect(g, cx + (on ? 101 : 91), cy + 13, 8, 8, 4, 0xFFFFFFFF, 0xFFE6E8F0);
@@ -85,7 +87,7 @@ public class MainScreen extends Screen {
     }
 
     private int cardY(int i) {
-        return top() + 36 + (i / 2) * 40;
+        return top() + 36 + (i / 2) * 38;
     }
 
     private static boolean inside(double mx, double my, int x, int y, int w, int h) {
@@ -107,9 +109,9 @@ public class MainScreen extends Screen {
             String key = CARDS[tab][i][0];
             if (key.equals("viewmodel")) {
                 minecraft.setScreen(new HandScreen(this));
-            } else if (event.button() == 1) {
+            } else if (event.button() == 1 && !key.equals("fullbright")) {
                 minecraft.setScreen(new SettingsScreen(this, key, CARDS[tab][i][1]));
-            } else if (event.button() == 0) {
+            } else {
                 Config.toggle(key);
             }
             return true;

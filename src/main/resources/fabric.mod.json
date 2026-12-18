@@ -10,7 +10,8 @@
    "com.smileypet.MyModel",
    "com.smileypet.PvpHud",
    "com.smileypet.QuickItems",
-   "com.smileypet.HandMenu"
+   "com.smileypet.HandMenu",
+   "com.smileypet.Fullbright"
   ]
  },
  "depends": {
