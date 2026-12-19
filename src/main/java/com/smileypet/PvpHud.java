@@ -39,6 +39,7 @@ public class PvpHud implements ClientModInitializer {
             case "supplies" -> new float[] {0.01F, 0.1F};
             case "effects" -> new float[] {0.01F, 0.42F};
             case "armor" -> new float[] {0.99F, 0.45F};
+            case "invhud" -> new float[] {0.5F, 0.7F};
             case "warning" -> new float[] {0.5F, 0.68F};
             default -> new float[] {0.01F, 0.97F};
         };
@@ -184,6 +185,21 @@ public class PvpHud implements ClientModInitializer {
             begin(g, "warning", Ui.width(mc.font, s) + 34, 22, Ui.alpha(0xFF4D4D, pulse));
             Ui.rrect(g, 9, 8, 6, 6, 3, 0xFFFF5F5F, 0xFFFF5F5F);
             Ui.text(g, mc.font, s, 22, 6, 0xFFFF8A8A);
+            end(g);
+        }
+
+        if (Config.on("invhud")) {
+            begin(g, "invhud", 9 * 18 + 8, 3 * 18 + 8);
+            for (int i = 0; i < 27; i++) {
+                int sx = 4 + (i % 9) * 18;
+                int sy = 4 + (i / 9) * 18;
+                g.fill(sx, sy, sx + 16, sy + 16, 0x50000000);
+                ItemStack stack = p.getInventory().getItem(9 + i);
+                if (!stack.isEmpty()) {
+                    g.renderItem(stack, sx, sy);
+                    g.renderItemDecorations(mc.font, stack, sx, sy);
+                }
+            }
             end(g);
         }
 

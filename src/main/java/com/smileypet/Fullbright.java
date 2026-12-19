@@ -22,7 +22,7 @@ public class Fullbright implements ClientModInitializer {
             added = false;
             return;
         }
-        if (Config.on("fullbright")) {
+        if (Config.on("fullbright") || NoBadEffects.recent > 0) {
             MobEffectInstance now = p.getEffect(MobEffects.NIGHT_VISION);
             if (now == null || now.getDuration() < 400) {
                 p.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, 1200, 0, true, false, false));

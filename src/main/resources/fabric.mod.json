@@ -11,7 +11,8 @@
    "com.smileypet.PvpHud",
    "com.smileypet.QuickItems",
    "com.smileypet.HandMenu",
-   "com.smileypet.Fullbright"
+   "com.smileypet.Fullbright",
+   "com.smileypet.NoBadEffects"
   ]
  },
  "depends": {

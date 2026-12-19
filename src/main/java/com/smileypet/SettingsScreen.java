@@ -30,7 +30,7 @@ public class SettingsScreen extends Screen {
     }
 
     private boolean isHud() {
-        return List.of("fps", "ping", "supplies", "effects", "armor", "warning", "keys").contains(id);
+        return List.of("fps", "ping", "supplies", "effects", "armor", "warning", "keys", "invhud").contains(id);
     }
 
     private List<Option> options() {
