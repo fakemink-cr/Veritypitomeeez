@@ -2,6 +2,7 @@ package com.smileypet.mixin;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.smileypet.HandConfig;
+import com.smileypet.Swing;
 import net.minecraft.client.renderer.ItemInHandRenderer;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.world.entity.LivingEntity;
@@ -28,6 +29,12 @@ public class ItemInHandMixin {
         float[] v = HandConfig.values[smileypet$hand(entity, context)];
         pose.translate(v[0], v[1], v[2]);
         pose.scale(v[3], v[3], v[3]);
+    }
+
+    @Inject(method = "applyItemArmAttackTransform", at = @At("HEAD"), cancellable = true, require = 0)
+    private void smileypet$swing(PoseStack pose, net.minecraft.world.entity.HumanoidArm arm, float swing,
+            CallbackInfo ci) {
+        if (Swing.apply(pose, arm == net.minecraft.world.entity.HumanoidArm.RIGHT, swing)) ci.cancel();
     }
 
     @Inject(method = "renderItem", at = @At("RETURN"))

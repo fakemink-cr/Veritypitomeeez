@@ -46,6 +46,7 @@ public class SettingsScreen extends Screen {
                 list.add(new Option("model.height", "Высота", -0.5F, 0.5F, 0));
                 list.add(new Option("model.swing", "Размах рук и ног", 0, 2, 1));
             }
+            case "swing" -> list.add(new Option("swing.amount", "Сила анимации", 0.3F, 2, 1));
             case "hudstyle" -> {
                 list.add(new Option("hud.opacity", "Прозрачность фона", 0.2F, 1, 0.85F));
                 list.add(new Option("hud.radius", "Скругление", 0, 8, 5));
@@ -90,6 +91,16 @@ public class SettingsScreen extends Screen {
                     }).bounds(x + 102, y, 98, 20).build());
             y += 23;
         }
+        if (id.equals("swing")) {
+            int mode = Math.round(Config.num("swing.mode", 1));
+            mode = Math.floorMod(mode, Swing.NAMES.length);
+            int current = mode;
+            addRenderableWidget(Button.builder(Component.literal("Анимация: " + Swing.NAMES[current]), b -> {
+                Config.set("swing.mode", (current + 1) % Swing.NAMES.length);
+                rebuildWidgets();
+            }).bounds(x, y, 200, 20).build());
+            y += 23;
+        }
         if (id.equals("fthelper")) {
             y = toggles(QUICK, x, y);
             addRenderableWidget(Button.builder(Component.literal("Назначить клавиши"),
@@ -106,6 +117,7 @@ public class SettingsScreen extends Screen {
         addRenderableWidget(Button.builder(Component.literal("Сбросить"), b -> {
             for (Option o : options()) Config.remove(o.key());
             Config.remove(id + ".color");
+            Config.remove(id + ".mode");
             Config.remove(id + ".bg");
             rebuildWidgets();
         }).bounds(x, y, 98, 20).build());

@@ -12,7 +12,8 @@ public class MainScreen extends Screen {
             {{"model", "Моя модель"}, {"pet", "Питомец"}, {"viewmodel", "ViewModel"},
                     {"hudstyle", "Стиль HUD"}, {"armor", "Броня"}, {"effects", "Эффекты"},
                     {"fps", "FPS"}, {"ping", "Пинг"}, {"supplies", "Расходники"},
-                    {"invhud", "Inventory HUD"}, {"fullbright", "Fullbright"}, {"nobad", "No Bad Effects"}},
+                    {"invhud", "Inventory HUD"}, {"fullbright", "Fullbright"}, {"nobad", "No Bad Effects"},
+                    {"swing", "Swing Animation"}},
             {{"optimization", "Optimization"}},
             {{"keys", "Клавиши и CPS"}, {"warning", "Поломка брони"}, {"fthelper", "FTHelper"}}};
     private static int tab;
@@ -68,16 +69,16 @@ public class MainScreen extends Screen {
             String key = CARDS[tab][i][0];
             int cx = cardX(i);
             int cy = cardY(i);
-            boolean hover = inside(mouseX, mouseY, cx, cy, 118, 30);
+            boolean hover = inside(mouseX, mouseY, cx, cy, 118, 26);
             boolean open = key.equals("viewmodel") || key.equals("hudstyle");
             boolean on = open || Config.on(key);
-            Ui.rrect(g, cx, cy, 118, 30, 8, hover ? 0xFF2E3348 : 0xFF252A3B, hover ? 0xFF262A3C : 0xFF1E2230);
-            Ui.text(g, font, CARDS[tab][i][1], cx + 10, cy + 5, 0xFFFFFFFF);
-            Ui.text(g, font, open ? "Открыть" : on ? "Включено" : "Выключено", cx + 10, cy + 16,
+            Ui.rrect(g, cx, cy, 118, 26, 8, hover ? 0xFF2E3348 : 0xFF252A3B, hover ? 0xFF262A3C : 0xFF1E2230);
+            Ui.text(g, font, CARDS[tab][i][1], cx + 10, cy + 3, 0xFFFFFFFF);
+            Ui.text(g, font, open ? "Открыть" : on ? "Включено" : "Выключено", cx + 10, cy + 14,
                     open ? 0xFFFFC83D : on ? 0xFF7CFF8A : 0xFF6C7289);
             if (!open) {
-                Ui.rrect(g, cx + 88, cy + 9, 24, 12, 6, on ? 0xFF58E27A : 0xFF4A5068, on ? 0xFF2FB955 : 0xFF3A3F55);
-                Ui.rrect(g, cx + (on ? 101 : 91), cy + 11, 8, 8, 4, 0xFFFFFFFF, 0xFFE6E8F0);
+                Ui.rrect(g, cx + 88, cy + 7, 24, 12, 6, on ? 0xFF58E27A : 0xFF4A5068, on ? 0xFF2FB955 : 0xFF3A3F55);
+                Ui.rrect(g, cx + (on ? 101 : 91), cy + 9, 8, 8, 4, 0xFFFFFFFF, 0xFFE6E8F0);
             }
         }
     }
@@ -87,7 +88,7 @@ public class MainScreen extends Screen {
     }
 
     private int cardY(int i) {
-        return top() + 34 + (i / 2) * 34;
+        return top() + 34 + (i / 2) * 29;
     }
 
     private static boolean inside(double mx, double my, int x, int y, int w, int h) {
@@ -105,7 +106,7 @@ public class MainScreen extends Screen {
             }
         }
         for (int i = 0; i < CARDS[tab].length; i++) {
-            if (!inside(mx, my, cardX(i), cardY(i), 118, 30)) continue;
+            if (!inside(mx, my, cardX(i), cardY(i), 118, 26)) continue;
             String key = CARDS[tab][i][0];
             if (key.equals("viewmodel")) {
                 minecraft.setScreen(new HandScreen(this));
