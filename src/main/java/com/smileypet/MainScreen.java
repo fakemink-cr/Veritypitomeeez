@@ -13,9 +13,10 @@ public class MainScreen extends Screen {
                     {"hudstyle", "Стиль HUD"}, {"armor", "Броня"}, {"effects", "Эффекты"},
                     {"fps", "FPS"}, {"ping", "Пинг"}, {"supplies", "Расходники"},
                     {"invhud", "Inventory HUD"}, {"fullbright", "Fullbright"}, {"nobad", "No Bad Effects"},
-                    {"swing", "Swing Animation"}},
+                    {"swing", "Swing Animation"}, {"swords", "Swords"}},
             {{"optimization", "Optimization"}},
-            {{"keys", "Клавиши и CPS"}, {"warning", "Поломка брони"}, {"fthelper", "FTHelper"}}};
+            {{"keys", "Клавиши и CPS"}, {"warning", "Поломка брони"}, {"fthelper", "FTHelper"},
+                    {"krit", "Krit Effects"}, {"esp", "Target ESP"}}};
     private static int tab;
 
     public MainScreen() {
@@ -70,7 +71,7 @@ public class MainScreen extends Screen {
             int cx = cardX(i);
             int cy = cardY(i);
             boolean hover = inside(mouseX, mouseY, cx, cy, 118, 26);
-            boolean open = key.equals("viewmodel") || key.equals("hudstyle");
+            boolean open = key.equals("viewmodel") || key.equals("hudstyle") || key.equals("swords");
             boolean on = open || Config.on(key);
             Ui.rrect(g, cx, cy, 118, 26, 8, hover ? 0xFF2E3348 : 0xFF252A3B, hover ? 0xFF262A3C : 0xFF1E2230);
             Ui.text(g, font, CARDS[tab][i][1], cx + 10, cy + 3, 0xFFFFFFFF);
@@ -110,6 +111,8 @@ public class MainScreen extends Screen {
             String key = CARDS[tab][i][0];
             if (key.equals("viewmodel")) {
                 minecraft.setScreen(new HandScreen(this));
+            } else if (key.equals("swords")) {
+                minecraft.setScreen(new SwordScreen(this));
             } else if (key.equals("hudstyle")) {
                 minecraft.setScreen(new SettingsScreen(this, key, CARDS[tab][i][1]));
             } else if (event.button() == 1 && !key.equals("fullbright")) {

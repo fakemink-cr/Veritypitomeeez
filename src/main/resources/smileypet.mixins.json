@@ -4,7 +4,8 @@
  "compatibilityLevel": "JAVA_21",
  "client": [
   "ItemInHandMixin",
-  "ArmorHideMixin"
+  "ArmorHideMixin",
+  "ItemStackMixin"
  ],
  "injectors": {
   "defaultRequire": 1

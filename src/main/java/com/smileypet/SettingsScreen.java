@@ -46,6 +46,12 @@ public class SettingsScreen extends Screen {
                 list.add(new Option("model.height", "Высота", -0.5F, 0.5F, 0));
                 list.add(new Option("model.swing", "Размах рук и ног", 0, 2, 1));
             }
+            case "krit" -> list.add(new Option("krit.amount", "Количество крови", 0.3F, 3, 1));
+            case "esp" -> {
+                list.add(new Option("esp.time", "Время, секунд", 2, 10, 5));
+                list.add(new Option("esp.speed", "Скорость вращения", 0.4F, 3, 1));
+                list.add(new Option("esp.radius", "Радиус", 0.5F, 2, 1));
+            }
             case "swing" -> list.add(new Option("swing.amount", "Сила анимации", 0.3F, 2, 1));
             case "hudstyle" -> {
                 list.add(new Option("hud.opacity", "Прозрачность фона", 0.2F, 1, 0.85F));

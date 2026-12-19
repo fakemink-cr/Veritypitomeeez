@@ -12,7 +12,9 @@
    "com.smileypet.QuickItems",
    "com.smileypet.HandMenu",
    "com.smileypet.Fullbright",
-   "com.smileypet.NoBadEffects"
+   "com.smileypet.NoBadEffects",
+   "com.smileypet.KritEffects",
+   "com.smileypet.TargetEsp"
   ]
  },
  "depends": {
