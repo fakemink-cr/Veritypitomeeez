@@ -50,7 +50,8 @@ public class SettingsScreen extends Screen {
             case "esp" -> {
                 list.add(new Option("esp.time", "Время, секунд", 2, 10, 5));
                 list.add(new Option("esp.speed", "Скорость вращения", 0.4F, 3, 1));
-                list.add(new Option("esp.radius", "Радиус", 0.5F, 2, 1));
+                list.add(new Option("esp.radius", "Расстояние до цели", 0.5F, 2, 1));
+                list.add(new Option("esp.size", "Размер капель", 0.5F, 2, 1));
             }
             case "swing" -> list.add(new Option("swing.amount", "Сила анимации", 0.3F, 2, 1));
             case "hudstyle" -> {
@@ -105,6 +106,11 @@ public class SettingsScreen extends Screen {
                 Config.set("swing.mode", (current + 1) % Swing.NAMES.length);
                 rebuildWidgets();
             }).bounds(x, y, 200, 20).build());
+            y += 23;
+        }
+        if (id.equals("krit")) {
+            addRenderableWidget(Button.builder(Component.literal("Проверить эффект"),
+                    b -> KritEffects.test(minecraft)).bounds(x, y, 200, 20).build());
             y += 23;
         }
         if (id.equals("fthelper")) {
