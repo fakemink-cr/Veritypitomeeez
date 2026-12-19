@@ -129,8 +129,7 @@ public class SettingsScreen extends Screen {
     // no blur: the HUD and the world stay visible while you tune them
     @Override
     public void renderBackground(GuiGraphics g, int mouseX, int mouseY, float delta) {
-        Ui.shadow(g, width / 2 - 110, 10, 220, panelH, 10);
-        Ui.rrect(g, width / 2 - 110, 10, 220, panelH, 10, 0xF01B1E2B, 0xF00E1017);
+        Ui.window(g, width / 2 - 110, 10, 220, panelH);
     }
 
     @Override

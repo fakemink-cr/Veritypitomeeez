@@ -30,8 +30,7 @@ public class InfoScreen extends Screen {
     @Override
     public void renderBackground(GuiGraphics g, int mouseX, int mouseY, float delta) {
         super.renderBackground(g, mouseX, mouseY, delta);
-        Ui.shadow(g, width / 2 - 140, 10, 280, MODS.length * 14 + 80, 10);
-        Ui.rrect(g, width / 2 - 140, 10, 280, MODS.length * 14 + 80, 10, 0xF01B1E2B, 0xF00E1017);
+        Ui.window(g, width / 2 - 140, 10, 280, MODS.length * 14 + 80);
     }
 
     @Override

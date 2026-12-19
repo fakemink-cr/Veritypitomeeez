@@ -33,8 +33,7 @@ public class MainScreen extends Screen {
         super.renderBackground(g, mouseX, mouseY, delta); // blurred world behind the window
         int x = left();
         int y = top();
-        Ui.shadow(g, x, y, 360, 230, 10);
-        Ui.rrect(g, x, y, 360, 230, 10, 0xF01B1E2B, 0xF00E1017);
+        Ui.window(g, x, y, 360, 230);
         Ui.rrect(g, x + 6, y + 6, 92, 218, 8, 0xFF232736, 0xFF171A25);
         Ui.rrect(g, x + 106, y + 26, 248, 1, 0.5F, 0x00FFC83D, 0xFFFFC83D);
     }
