@@ -1,0 +1,1 @@
+{"textures":{"0":"smileypet:item/splat_0_dry","particle":"smileypet:item/splat_0_dry"},"elements":[{"from":[4.0,8,4.0],"to":[12.0,8,12.0],"shade":false,"faces":{"up":{"uv":[0,0,16,16],"texture":"#0"}}}]}
