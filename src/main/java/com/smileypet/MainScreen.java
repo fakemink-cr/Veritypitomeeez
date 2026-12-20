@@ -47,7 +47,7 @@ public class MainScreen extends Screen {
         int x = left();
         int y = top();
         Ui.text(g, font, "SmileyPet", x + 18, y + 16, 0xFFFFC83D);
-        Ui.text(g, font, "v1.0", x + 18, y + 27, 0xFF6C7289);
+        Ui.text(g, font, "build 4: 3D кровь", x + 18, y + 27, 0xFF6C7289);
 
         for (int i = 0; i < TABS.length; i++) {
             int ty = y + 46 + i * 28;
